@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业智能问答系统 - 登录/注册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 登录/注册卡片 */
+        .auth-container {
+            max-width: 450px;
+            margin: 60px auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .auth-header h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            background: #f8f9fa;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .auth-tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .auth-form {
+            padding: 30px;
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* 聊天界面 (初始隐藏) */
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: none;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h1 {
+            font-size: 24px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .chat-area {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+
+        .message.user .avatar {
+            background: #667eea;
+        }
+
+        .message.bot .avatar {
+            background: #764ba2;
+        }
+
+        .bubble {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message.user .bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot .bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .sources {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .sources-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+        }
+
+        .input-group button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .input-group button:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录/注册卡片 -->
+    <div id="authCard" class="auth-container">
+        <div class="auth-header">
+            <h2>企业智能问答系统</h2>
+            <p>请登录或注册以继续</p>
+        </div>
+        <div class="auth-tabs">
+            <div class="auth-tab active" data-tab="login">登录</div>
+            <div class="auth-tab" data-tab="register">注册</div>
+        </div>
+        <!-- 登录表单 -->
+        <div id="loginForm" class="auth-form active">
+            <div class="form-group">
+                <label>用户ID</label>
+                <input type="number" id="loginId" placeholder="请输入用户ID" value="10001">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="loginPassword" placeholder="请输入密码">
+            </div>
+            <div id="loginError" class="error-msg"></div>
+            <button class="auth-btn" onclick="submitLogin()">登录</button>
+        </div>
+        <!-- 注册表单 -->
+        <div id="registerForm" class="auth-form">
+            <div class="form-group">
+                <label>用户ID</label>
+                <input type="number" id="regId" placeholder="请设置用户ID">
+            </div>
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="regUsername" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="regPassword" placeholder="请设置密码">
+            </div>
+            <div id="registerError" class="error-msg"></div>
+            <button class="auth-btn" onclick="submitRegister()">注册</button>
+        </div>
+    </div>
+
+    <!-- 聊天界面（初始隐藏） -->
+    <div id="chatContainer" class="chat-container" style="display: none;">
+        <div class="chat-header">
+            <h1>🤖 智能问答系统</h1>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+        <div class="chat-area" id="chatArea">
+            <div class="empty-state">
+                <div class="empty-state-icon">💬</div>
+                <p>开始你的第一次提问吧</p>
+            </div>
+        </div>
+        <div class="input-area">
+            <div class="input-group">
+                <input type="text" id="questionInput" placeholder="输入你的问题..." maxlength="500">
+                <button id="sendBtn" onclick="sendQuestion()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API 基础地址
+        const API_BASE = 'http://localhost:8080/api';
+        let authToken = null;
+        let currentUserId = null;
+
+        // 切换登录/注册标签
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const target = this.dataset.tab;
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                if (target === 'login') {
+                    document.getElementById('loginForm').classList.add('active');
+                } else {
+                    document.getElementById('registerForm').classList.add('active');
+                }
+            });
+        });
+
+        // 注册
+        async function submitRegister() {
+            const id = document.getElementById('regId').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const errorDiv = document.getElementById('registerError');
+
+            if (!id || !username || !password) {
+                errorDiv.textContent = '请填写完整信息';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            errorDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: parseInt(id), username, password })
+                });
+                const result = await response.json();
+                if (result.code === 200) {
+                    // 注册成功，自动填充登录表单并切换到登录
+                    document.getElementById('loginId').value = id;
+                    document.getElementById('loginPassword').value = password;
+                    document.querySelector('.auth-tab[data-tab="login"]').click();
+                    alert('注册成功，请登录');
+                } else {
+                    errorDiv.textContent = result.message || '注册失败';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                errorDiv.textContent = '网络错误：' + err.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // 登录
+        async function submitLogin() {
+            const id = document.getElementById('loginId').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const errorDiv = document.getElementById('loginError');
+
+            if (!id || !password) {
+                errorDiv.textContent = '请输入用户ID和密码';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            errorDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: parseInt(id), password })
+                });
+                const result = await response.json();
+                if (result.code === 200 && result.data) {
+                    authToken = result.data.token;
+                    currentUserId = result.data.userId;
+                    // 隐藏登录卡片，显示聊天界面
+                    document.getElementById('authCard').style.display = 'none';
+                    document.getElementById('chatContainer').style.display = 'block';
+                } else {
+                    errorDiv.textContent = result.message || '登录失败';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                errorDiv.textContent = '网络错误：' + err.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            authToken = null;
+            currentUserId = null;
+            document.getElementById('authCard').style.display = 'block';
+            document.getElementById('chatContainer').style.display = 'none';
+            // 清空聊天区域
+            document.getElementById('chatArea').innerHTML = '<div class="empty-state"><div class="empty-state-icon">💬</div><p>开始你的第一次提问吧</p></div>';
+            // 清空表单
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('regId').value = '';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+        }
+
+        // 发送问题
+        async function sendQuestion() {
+            const input = document.getElementById('questionInput');
+            const btn = document.getElementById('sendBtn');
+            const chatArea = document.getElementById('chatArea');
+            const question = input.value.trim();
+
+            if (!question) return;
+            if (!authToken || !currentUserId) {
+                alert('请先登录');
+                logout();
+                return;
+            }
+
+            // 清空初始状态
+            if (chatArea.querySelector('.empty-state')) {
+                chatArea.innerHTML = '';
+            }
+
+            // 添加用户消息
+            addMessage('user', question);
+            input.value = '';
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/chat/ask`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`   // 添加这一行
+    },
+    body: JSON.stringify({
+        userId: currentUserId,
+        question: question
+    })
+});
+
+                const data = await response.json();
+                if (data.code === 200 && data.data) {
+                    const answer = data.data.answer;
+                    const sources = data.data.sources || [];
+                    addMessage('bot', answer, sources);
+                } else if (data.code === 401) {
+                    alert('登录已过期，请重新登录');
+                    logout();
+                } else {
+                    addMessage('bot', '请求失败：' + (data.message || '未知错误'));
+                }
+            } catch (error) {
+                addMessage('bot', '请求出错：' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '发送';
+            }
+        }
+
+        // 添加消息到聊天区域
+        function addMessage(type, content, sources = []) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.textContent = type === 'user' ? '👤' : '🤖';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.textContent = content;
+
+            if (type === 'bot' && sources.length > 0) {
+                const sourcesDiv = document.createElement('div');
+                sourcesDiv.className = 'sources';
+                const title = document.createElement('div');
+                title.className = 'sources-title';
+                title.textContent = `📚 参考来源 (${sources.length}个)`;
+                sourcesDiv.appendChild(title);
+
+                sources.forEach((source, index) => {
+                    const sourceItem = document.createElement('div');
+                    sourceItem.style.marginTop = '5px';
+                    sourceItem.style.paddingTop = '5px';
+                    sourceItem.style.borderTop = index > 0 ? '1px dashed #ccc' : 'none';
+                    sourceItem.innerHTML = `
+                        <strong>${source.fileName || '未知文件'}</strong> 
+                        ${source.documentId ? `(ID:${source.documentId})` : ''}<br>
+                        <span style="color:#888;">${source.chunkText ? source.chunkText.substring(0, 100) + '...' : ''}</span>
+                    `;
+                    sourcesDiv.appendChild(sourceItem);
+                });
+                bubble.appendChild(sourcesDiv);
+            }
+
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(bubble);
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // 回车发送
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
